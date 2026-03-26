@@ -921,7 +921,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   font-weight: 600 !important;
   font-size: 13px;
   cursor: pointer;
-`;const VI=()=>se.jsxs("div",{children:[se.jsxs(WI,{children:[se.jsx(XI,{className:"",src:"./playlogo.png"}),se.jsxs(GI,{children:[se.jsx(y0,{children:"Head of Product Product - PlayAI"}),se.jsx(y0,{children:"09/2024 - 07/2024"})]})]}),se.jsx("p",{children:"Making computers speak like humans (or even better). Built foundational voice models & herded GPUs. Acquired by Meta Superintelligence."})]}),$I=He.div`
+`;const VI=()=>se.jsxs("div",{children:[se.jsxs(WI,{children:[se.jsx(XI,{className:"",src:"./playlogo.png"}),se.jsxs(GI,{children:[se.jsx(y0,{children:"Head of Product Product - PlayAI"}),se.jsx(y0,{children:"09/2024 - 07/2025"})]})]}),se.jsx("p",{children:"Making computers speak like humans (or even better). Built foundational voice models & herded GPUs. Acquired by Meta Superintelligence."})]}),$I=He.div`
    width: full;
    display: flex;
    align-items: center;
