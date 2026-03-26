@@ -46,7 +46,7 @@ const Play = () => {
                 <StyledImage className='' src='./playlogo.png' />
                 <StyledTitleSubTitleDiv>
                     <StyledParagraph>Head of Product Product - PlayAI</StyledParagraph>
-                    <StyledParagraph>09/2024 - 07/2024</StyledParagraph>
+                    <StyledParagraph>09/2024 - 07/2025</StyledParagraph>
                 </StyledTitleSubTitleDiv>
             </TopImageWrapper>
             <p>
