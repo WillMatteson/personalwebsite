@@ -16,7 +16,7 @@ function Notepad({ closeNotepad, selectedItem, isMobile }) {
     return (
         <Modal
             icon={<NotepadIcon />}
-            title={`${selectedItem}`}
+            title={selectedItem === 'Misc' ? 'Writings and more' : selectedItem}
             closeModal={closeNotepad}
             buttons={[{ value: "Close", onClick: closeNotepad }]}
             style={{

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crossing the synthetic data chasm · Will Matteson</title>
+    <meta name="description" content="What Kyutai’s Hibiki reveals about using synthetic audio to train voice models for rare scenarios.">
+    <meta name="author" content="Will Matteson">
+    <link rel="canonical" href="https://willmatteson.com/writing/crossing-the-synthetic-data-chasm/">
+    <link rel="icon" type="image/png" href="/lego.png">
+    <link rel="stylesheet" href="/writing/reading.css">
+    <meta property="og:site_name" content="Will Matteson">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://willmatteson.com/writing/crossing-the-synthetic-data-chasm/">
+    <meta property="og:title" content="Crossing the synthetic data chasm">
+    <meta property="og:description" content="What Kyutai’s Hibiki reveals about using synthetic audio to train voice models for rare scenarios.">
+    <meta property="og:image" content="https://willmatteson.com/media/synthetic-data-chasm/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Crossing the synthetic data chasm by Will Matteson">
+    <meta property="article:published_time" content="2026-12-10">
+    <meta name="twitter:card" content="summary_large_image">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Main">
+        <a class="site-name" href="/">Will Matteson</a>
+        <a href="/#misc">Writings and more</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <article class="article">
+        <header class="article-header">
+          <h1>Crossing the synthetic data chasm</h1>
+          <p class="byline"><a rel="author" href="/">Will Matteson</a> <time datetime="2026-12-10">December 10, 2026</time></p>
+        </header>
+
+        <div class="article-body">
+          <p class="standfirst"><strong>TL;DR</strong> If you can synthesize a realistic version of a (long tail) voice scenario, you can now train model to handle that task.</p>
+
+          <p>The farther you get from the average call, the more it costs to collect examples and the fewer calls each fix covers. How many pharmacy calls in Québécois French do you think your off-the-shelf model heard in training? Hibiki offers a way out of this dilemma - if you can accurately synthesize representative audio (de novo or upscaled), then we can bridge this chasm.</p>
+
+          <figure>
+            <a href="https://huggingface.co/collections/kyutai/hibiki-fr-en">
+              <img src="/media/synthetic-data-chasm/hibiki-collection.png" width="1152" height="648" loading="lazy" alt="Kyutai’s Hibiki French-to-English model collection on Hugging Face">
+            </a>
+          </figure>
+
+          <h2>What kind of data would you even need for simultaneous speech-to-speech translation?</h2>
+
+          <p>I had the privilege of working with some translators last month in Japan and was blown away by their craft. You have to listen in one language, work out the translation (in realtime), and then speak in language #2 it <em>while you're still listening in the original language</em>. It’s so cognitively draining that for simultaneous translation sessions, interpreters have to take a break and swap every half hour.</p>
+
+          <p>Which brings us to <a href="https://kyutai.org/">Kyutai</a>'s <a href="https://proceedings.mlr.press/v267/labiausse25a.html">Hibiki</a>, a realtime S2S translation model that takes in French and outputs English (while preserving speaker style).</p>
+
+          <p>There are a lot of reasons this is cool (understatement of the century) and why someone might be interested in the paper.</p>
+
+          <ol>
+            <li><strong>Full duplex speech-to-speech.</strong></li>
+            <li><strong>Translation aware pacing/alignment.</strong> In French, <em lang="fr">une voiture rouge</em> gives you “car” before “red.” Whereas English puts the color first. As an interpreter, not knowing what the color is yet, you’d have to wait for <em lang="fr">rouge</em> before you say “red car.”</li>
+            <li><strong>The smaller version, Hibiki-M, runs in real time on a phone.</strong></li>
+          </ol>
+
+          <figure>
+            <video controls playsinline preload="none" poster="https://media.licdn.com/dms/image/v2/D4E05AQHqWFCBQJc1Cg/videocover-high/B4EZT5P4dhHMBw-/0/1739348491690?e=2147483647&amp;v=beta&amp;t=Vh5YMhN5e0X7r-JQtCZ7g17id0IIrc-8MHQE5pkERo8" aria-label="Hibiki-M demo by Kyutai" crossorigin="anonymous">
+              <source src="https://dms.licdn.com/playlist/vid/v2/D4E05AQHqWFCBQJc1Cg/mp4-720p-30fp-crf28/B4EZT5P4dhHMBk-/0/1739348497489?e=2147483647&amp;v=beta&amp;t=xAjk8aoazBKPRILJIGIE9QcHPXEooB3_47Xp-NOS1aQ" type="video/mp4">
+              <track kind="captions" label="English (automatic)" srclang="en" src="https://dms.licdn.com/playlist/vid/v2/D4E05AQHqWFCBQJc1Cg/video-auto-caption-webvtt-acs-singleton/B4EZT5P4dhHMEI-/0/1739348509084?e=2147483647&amp;v=beta&amp;t=JeeM5ARgyWgceh-4KppMkB7UTjNBM0lBM1xx5fBMuqc">
+            </video>
+            <figcaption>Neil Zeghidour demonstrates Hibiki-M translating French to English in real time on an iPhone 16 Pro in airplane mode. Video by Kyutai. <a href="https://www.linkedin.com/posts/kyutai-labs_meet-hibiki-our-simultaneous-speech-to-speech-activity-7295356373578440704-Zl9L">Watch on Kyutai’s original post</a>.</figcaption>
+          </figure>
+
+          <p>But I keep coming back to the training data. Where would you even find hundreds of hours of paired translations?</p>
+
+          <h2>Different models, different data</h2>
+
+          <p>For <strong>text-to-speech and speech recognition</strong>, you can start with usable audio and a transcript that matches. You can often fill in some of the metadata later. For edge cases you might have to hunt down a particular dialect, people who use the right jargon, or recordings with the right kind of background noise. You know what you’re asking for. It’s tractable.</p>
+
+          <p>For <strong>full-duplex speech models</strong>, it gets tough. You need each speaker on a separate, synchronized audio track, preserving what happens when they talk over one another (which disqualifies a lot of datasets). You need varied interruptions (timing, style and intent) alongside brief acknowledgements that shouldn’t cause the model to stop, and examples of how to respond appropriately afterward. Getting to this broad coverage can involve large amounts of conversational data, and may necessitate combining real and synthetic data (spoiler! That's what this article is about).</p>
+
+          <p>For <strong>live speech-to-speech translation</strong>, you need a pair of recordings in the same speaker’s voice. For Hibiki, one is French and the other is English. If you record the English after hearing the whole French sentence, you already know the car is red. You might say “red” before the French speaker has said <em lang="fr">rouge</em>. If you line up the two recordings the English can get ahead of the French.</p>
+
+          <p>Here’s another French example.</p>
+
+          <pre><code>source:
+  french: &quot;Ça fait trois ans que j’habite ici.&quot;
+  word_for_word_english: &quot;It makes three years that I live here.&quot;
+  order: &quot;[duration] [activity]&quot;
+target:
+  natural_english: &quot;I’ve lived here for three years.&quot;
+  order: &quot;[activity] [duration]&quot;
+  voice: same speaker
+  timing: wait for &quot;j’habite ici&quot; before saying &quot;I’ve lived here&quot;</code></pre>
+
+          <p>With French, you get <strong>“three years”</strong> first. With English version, you need to start with <strong>“I’ve lived here.”</strong> But you'd need to wait until the end of the french sentence to hear what those three years were spent doing. So you need audio recordings read as if they came from a live translator without perfect lookahead. Tricky from a data perspective.</p>
+
+          <p>Now try to collect thousands of hours for every language pair you want to support. And let's pretend you have unlimited capital and can even hire teams of interpreters to get the timing right (<strong><em>For every language permutation</em></strong>). They can trade off every half hour and run sessions in parallel. How long until I have enough good examples to run an experiment? And if I hear the first batch and realize I asked for the wrong thing, how long until I can try again? Unlimited capital is impossible but even hypothesizing about unlimited time is just greedy.</p>
+
+          <h2>Thinking outside the box</h2>
+
+          <p>Kyutai started with real French recordings. They transcribed the French and translated it to get the English words. Then they gave a speech synthesizer those words and ten seconds of the original speaker’s voice. That gave them the English half of each pair, but the job wasn't done - we still haven't solved our simultaneous translation above yet.</p>
+
+          <p>So how did Hibiki learn when to wait? The researchers showed another translation model the French sentence a little at a time, to estimate when it had enough information for each English word. They then added pauses to the English training audio so it wouldn’t translate something before the necessary French words had arrived.</p>
+
+          <figure>
+            <a href="https://arxiv.org/html/2502.03382v2#S2.F1">
+              <img src="/media/synthetic-data-chasm/hibiki-alignment.png" width="824" height="575" loading="lazy" alt="Four waveforms show the French speech, English speech without alignment, and two methods of adding pauses to align the English words with the French.">
+            </a>
+            <figcaption>Figure from <a href="https://arxiv.org/html/2502.03382v2#S2.F1">Labiausse et al.</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></figcaption>
+          </figure>
+
+          <p>So Kyutai made two datasets with synthetic English. The difference was <strong>when they added the pauses. </strong></p>
+
+          <p><strong>#1: Main training set, roughly 40,000 hours per language.</strong> They generated the English first. Then they edited the finished audio, splicing in silence before words that came too early. <strong>So for this set the silences were post-hoc.</strong></p>
+
+          <p><strong>#2: Fine-tuning set, roughly 900 hours.</strong> They gave the synthesizer the timing rules up front. It could pause and adjust its pace while generating the English, so the wait sounded like part of the sentence.</p>
+
+          <p>Not to spoil the ending: but it worked. Hibiki achieved more accurate translations with less lag.</p>
+
+          <p>But it was the data method of how they achieved this result that fundamentally changes how many bets you can take and what small teams can achieve. A language pair or dialect might have too small a market to justify collecting thousands of hours of paired audio. If the team can make the missing side from recordings it already has, it takes less capital to find out whether an idea works. If my model keeps mishearing names and addresses in Boston accents, I can generate ideal call scripts and synthesize those lines in a few different Boston voices. Then I can train on that batch and see whether it gets more names and addresses right.</p>
+
+          <p>I’m clearly not the only one who thought this was cool. Kyutai presented Hibiki at ICML 2025 and came back with Hibiki-Zero at ICML 2026. <a href="https://icml.cc/virtual/2025/poster/44512">Hibiki at ICML</a></p>
+
+          <p>In November 2025, Google Research wrote up its own work on real-time speech-to-speech translation, including how it synthesized and aligned the training audio. On December 2, Google announced Gemini 4 Live Translate. We have a model card and evaluations for the new version. I’d love to see a write-up that goes into the same level of detail on how they built its translation training data. <a href="https://research.google/blog/real-time-speech-to-speech-translation/">Google Research write-up</a> · <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Gemini 4 Live Translate</a> · <a href="https://deepmind.google/models/model-cards/gemini-4-audio/">Model card</a></p>
+
+          <figure>
+            <a href="https://research.google/blog/real-time-speech-to-speech-translation/">
+              <img src="/media/synthetic-data-chasm/google-research-pipeline.png" width="1250" height="353" loading="lazy" alt="Google’s dataset pipeline aligns words across source audio, source text, translated text, and translated audio to create timing masks.">
+            </a>
+            <figcaption>Dataset generation diagram from <a href="https://research.google/blog/real-time-speech-to-speech-translation/">Google Research</a>.</figcaption>
+          </figure>
+
+          <p>My good friends at <a href="https://kotoba.tech/">Kotoba</a>, (Now a part of <a href="https://elevenlabs.io/">ElevenLabs</a>), built an awesome live translation app around their speech model, Koto. <a href="https://play.google.com/store/apps/details?id=jp.tech.kotoba.app">Try Kotoba on Google Play</a> · <a href="https://elevenlabs.io/blog/kotoba">ElevenLabs announcement</a></p>
+
+          <p>A lot of voice AI is about how we talk to a computer. The model is the interface. I believe deeply in making computers hear and talk like humans. There’s also something magical about using a model to let two people talk to each other in their own languages. I’m usually dubious when a technology claims it’ll “connect the world,” but I do think a world where more of us can understand each other is a better one.</p>
+
+          <p>And another massive thanks to the interpreters I worked with in Japan. I wonder if there’s a version of Jevons paradox here. If language becomes less of a barrier, maybe we’ll have a lot more conversations across languages. Some of those will be exactly the kind where you want a really good human interpreter in the room.</p>
+        </div>
+
+        <footer class="article-footer">
+          <a href="/#misc">← Writings and more</a>
+        </footer>
+      </article>
+    </main>
+  </body>
+</html>

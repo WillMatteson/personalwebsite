@@ -29,14 +29,15 @@ function Desktop() {
     };
 
     useEffect(() => {
-        if(window !== "undefined" && window.innerWidth < 850){
-            toggleNotepad(false)
-            setIsMobile(true)
-        }else{
-            toggleNotepad(true)
+        const mobile = window.innerWidth < 850;
+        const showWritings = window.location.hash === '#misc';
 
+        setIsMobile(mobile);
+        toggleNotepad(showWritings || !mobile);
+        if (showWritings) {
+            setSelectedItem('Misc');
         }
-    }, [])
+    }, []);
 
     return (
         <React.Fragment>
