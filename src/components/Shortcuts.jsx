@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 // import { startWebamp } from '../utils/startWebamp';
-import { Folder, Gcdef100, InfoBubble, Notepad, Notepad1, Notepad2, WindowsExplorer, Wordpad } from '@react95/icons';
+import { Folder, Gcdef100, Notepad2, Wordpad } from '@react95/icons';
 import PropTypes from "prop-types"
 
 
@@ -44,8 +44,8 @@ function Shortcuts({ openNotepad, openExlorer, isMobile }) {
                     <div>Skills</div>
                 </StyledShorcut>
                 <StyledShorcut onClick={() => openNotepad("Misc")} >
-                    <Folder/>
-                    <div>Misc.</div>
+                    <Wordpad aria-hidden="true" />
+                    <div>Writings</div>
                 </StyledShorcut>
             </div>
         </StyledParent>
